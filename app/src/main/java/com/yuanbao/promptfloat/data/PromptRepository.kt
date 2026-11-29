@@ -118,5 +118,8 @@ class PromptRepository(context: Context) {
     companion object {
         private const val KEY_ITEMS = "items"
         const val KEY_BALL_ENABLED = "ball_enabled"
+        /** v0.1.5：悬浮窗关闭时存下球坐标，重新开启时还原，不被开关重置位置 */
+        const val KEY_BALL_X = "ball_x"
+        const val KEY_BALL_Y = "ball_y"
     }
 }

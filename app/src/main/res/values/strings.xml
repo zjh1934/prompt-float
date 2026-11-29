@@ -10,8 +10,16 @@
     <string name="status_a11y_off">无障碍未开启</string>
     <string name="go_a11y">开启</string>
     <string name="manage_a11y">管理</string>
-    <string name="toggle_ball_on">显示悬浮球</string>
-    <string name="toggle_ball_off">隐藏悬浮球</string>
+    <!-- v0.1.5：底部按钮是「悬浮窗开关」，显示当前状态，不是下一步动作。
+         文案统一放这里，不硬编码在代码里（CONTRIBUTING 自查项）。 -->
+    <string name="ball_toggle_on">悬浮窗：开</string>
+    <string name="ball_toggle_off">悬浮窗：关</string>
+    <string name="ball_toggle_desc_on">悬浮窗开关，当前为开，点击关闭</string>
+    <string name="ball_toggle_desc_off">悬浮窗开关，当前为关，点击开启</string>
+    <string name="ball_toggle_hint_on">悬浮窗已开启</string>
+    <string name="ball_toggle_hint_off">悬浮窗已隐藏，回词贴主页面可重新开启</string>
+    <string name="ball_toggle_need_a11y">设置已保存，请先点「开启」启用无障碍服务</string>
+    <string name="ball_toggle_pending">设置已保存，无障碍连上后自动生效</string>
 
     <string name="list_title">提示词</string>
     <string name="list_count">%1$d 条</string>

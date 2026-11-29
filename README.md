@@ -7,7 +7,7 @@
 
   ![license](https://img.shields.io/badge/license-MIT-blue)
   ![platform](https://img.shields.io/badge/Android-8.0%2B-green)
-  ![version](https://img.shields.io/badge/version-v0.1.4-blueviolet)
+  ![version](https://img.shields.io/badge/version-v0.1.5-blueviolet)
   ![deps](https://img.shields.io/badge/第三方依赖-0-orange)
   ![permissions](https://img.shields.io/badge/uses--permission-0-brightgreen)
 
@@ -33,7 +33,7 @@ https://github.com/zjh1934/prompt-float/releases.atom
 ```
 
 > ⚠️ 说清楚边界：GitHub 原生的 `releases.atom` **只有版本通知条目，不带 APK 附件**
-> （feed 里没有 `<enclosure>`）。也就是说订阅后你会收到「词贴 v0.1.4 发布了」，
+> （feed 里没有 `<enclosure>`）。也就是说订阅后你会收到「词贴 v0.1.5 发布了」，
 > 但**点进去还得自己下安装包**，它不会自动把 APK 抓下来装。
 > 如果你的工具是要从 feed 里直接解析安装包，需要另做一个带 enclosure 的 feed，
 > 开 issue 说一声我加。
@@ -57,7 +57,7 @@ https://github.com/zjh1934/prompt-float/releases
 **软件名 + v版本号 + `.apk`**，例如：
 
 ```
-Citie-v0.1.4.apk
+Citie-v0.1.5.apk
 ```
 
 > ⚠️ 有个平台限制得说清楚：我试过直接叫 **`词贴-v0.1.2.apk`**，但
@@ -77,7 +77,7 @@ Citie-v0.1.4.apk
 > ⚠️ **一次例外**：`v0.1.0` 是加固定签名之前发布的旧随机签名包，
 > **`v0.1.0 → v0.1.1` 这一跳仍需卸载一次**（旧密钥已随 CI runner 销毁，无法补救）。
 > 从 **v0.1.1 往后**所有版本共用同一把签名，永久直接覆盖安装，提示词与授权都保留。
-> 没装过 v0.1.0 的话，直接装最新版 `Citie-v0.1.4.apk` 即可。详见 [SECURITY.md](SECURITY.md)。
+> 没装过 v0.1.0 的话，直接装最新版 `Citie-v0.1.5.apk` 即可。详见 [SECURITY.md](SECURITY.md)。
 
 ---
 
@@ -90,7 +90,7 @@ Citie-v0.1.4.apk
 
 然后：在「提示词」里 ＋ 新增 → 打开任意 AI 对话点一下输入框 → 点悬浮球 → 点一条 → 文字进框。
 
-**交互（v0.1.4，按真机反馈重设计）**
+**交互（v0.1.4 起，v0.1.5 增补主页面开关）**
 
 | 操作 | 结果 |
 |---|---|
@@ -99,9 +99,12 @@ Citie-v0.1.4.apk
 | **点框外任意处** | **框缩回球**（通用范式，不再要求点框内空白） |
 | **长按一条** | 在标签行**上方弹一个临时气泡**显示全文，主框一动不动；点气泡或点框外即收起 |
 | 拖球 | 移动，松手贴边；球不会被拖到键盘区 |
+| 主页面底部「悬浮窗：开 / 关」 | 一键显示或隐藏悬浮球；关闭时记住球的位置，再开回到原处（v0.1.5） |
 
 刻意没有 ✕ 按钮、没有标题、没有「点一条即插入 / 左右滑动看更多」这类说明文字。
 「可以横滑」由右侧渐隐边缘 + 被裁掉半颗的 chip 暗示。
+**v0.1.5 也没有往面板里加按钮**：悬浮窗开关统一放在主页面底部，面板只负责「一排提示词」；
+关掉悬浮窗后回主页面再点一次开关即可重新显示。
 
 > **为什么只有一条 chip 也是一整排**：上一版按内容自适应宽度，单条时框被占满，
 > 而收起又要求「点框内空白」——直接自相矛盾、没地方可点。现在宽度固定屏宽-32dp，
@@ -190,7 +193,7 @@ cd prompt-float
 gradle wrapper --gradle-version 8.7 --distribution-type bin
 ./gradlew :app:assembleDebug
 # Gradle 原生产物：app/build/outputs/apk/debug/app-debug.apk
-# 发布到 Releases 时 CI 会改名成：Citie-v0.1.4.apk（软件名拉丁化 + v版本号）
+# 发布到 Releases 时 CI 会改名成：Citie-v0.1.5.apk（软件名拉丁化 + v版本号）
 ```
 
 Android Studio（Giraffe+）直接打开根目录也可以。CI 用内置 `GITHUB_TOKEN` 即可，

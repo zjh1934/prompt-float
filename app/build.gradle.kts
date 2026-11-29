@@ -13,8 +13,8 @@ android {
         applicationId = "com.yuanbao.promptfloat"
         minSdk = 26              // Android 8.0：TYPE_ACCESSIBILITY_OVERLAY / ACTION_PASTE 均可用
         targetSdk = 34
-        versionCode = 5
-        versionName = "0.1.4"
+        versionCode = 6
+        versionName = "0.1.5"
     }
 
     /**

@@ -6,6 +6,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.provider.Settings
 import android.text.InputType
@@ -72,9 +73,19 @@ class MainActivity : Activity() {
         btnBall.setOnClickListener {
             val next = !prefs.getBoolean(PromptRepository.KEY_BALL_ENABLED, true)
             prefs.edit().putBoolean(PromptRepository.KEY_BALL_ENABLED, next).apply()
-            DevLogger.i("UI", "悬浮球开关 → $next")
+            val serviceOn = PasteAccessibilityService.isRunning()
+            DevLogger.i("UI", "悬浮窗开关 → $next | 服务实例=$serviceOn")
+            // v0.1.5：开关的唯一真相是 prefs。服务没连上也照写，
+            // 等 onServiceConnected() 读一次 prefs 自动生效，不需要在这里兜底重试。
             PasteAccessibilityService.instance?.refreshFromSettings()
             refreshStatus()
+            // 四种情况分别给反馈，避免「点了没反应」：
+            when {
+                !isAccessibilityEnabled() -> toast(R.string.ball_toggle_need_a11y)
+                !serviceOn -> toast(R.string.ball_toggle_pending)
+                next -> toast(R.string.ball_toggle_hint_on)
+                else -> toast(R.string.ball_toggle_hint_off)
+            }
         }
 
         findViewById<Button>(R.id.btnAdd).setOnClickListener {
@@ -103,10 +114,21 @@ class MainActivity : Activity() {
             resources.getColor(if (on) R.color.ok_green else R.color.danger, theme)
         )
         btnA11y.text = getString(if (on) R.string.manage_a11y else R.string.go_a11y)
-        btnBall.isEnabled = on
-        btnBall.text = getString(
-            if (prefs.getBoolean(PromptRepository.KEY_BALL_ENABLED, true))
-                R.string.toggle_ball_off else R.string.toggle_ball_on
+        // v0.1.5：底部这颗是「悬浮窗开关」，不是一次性动作按钮。
+        // ① 不再随无障碍状态禁用：开关是用户意图，先存下来，服务连上自动生效；
+        // ② 文案显示当前状态而非下一步动作，双态配色 + contentDescription 一眼可辨。
+        val ballOn = prefs.getBoolean(PromptRepository.KEY_BALL_ENABLED, true)
+        btnBall.isEnabled = true
+        btnBall.text = getString(if (ballOn) R.string.ball_toggle_on else R.string.ball_toggle_off)
+        btnBall.isActivated = ballOn
+        btnBall.backgroundTintList = ColorStateList.valueOf(
+            resources.getColor(if (ballOn) R.color.brand else R.color.divider, theme)
+        )
+        btnBall.setTextColor(
+            resources.getColor(if (ballOn) R.color.chip_bg else R.color.text_sub, theme)
+        )
+        btnBall.contentDescription = getString(
+            if (ballOn) R.string.ball_toggle_desc_on else R.string.ball_toggle_desc_off
         )
     }
 

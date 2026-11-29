@@ -172,12 +172,16 @@
         android:paddingRight="12dp"
         android:paddingBottom="8dp">
 
+        <!-- v0.1.5：真正的悬浮窗开关。文案 / 配色 / contentDescription 由
+             MainActivity.refreshStatus() 按状态设置，这里只给初始态（默认开）。
+             不新增任何控件，守住「一行状态 + 列表 + 三个动作」的极简布局。 -->
         <Button
             android:id="@+id/btnBall"
             android:layout_width="0dp"
             android:layout_height="42dp"
             android:layout_weight="1"
-            android:text="@string/toggle_ball_off"
+            android:text="@string/ball_toggle_on"
+            android:contentDescription="@string/ball_toggle_desc_on"
             android:textSize="13sp" />
 
         <Button

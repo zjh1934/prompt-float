@@ -108,6 +108,8 @@ class PasteAccessibilityService : AccessibilityService() {
         super.onServiceConnected()
         instance = this
         DevLogger.i("SERVICE", "onServiceConnected ✅ 无障碍已连上")
+        // v0.1.5：开关的唯一真相是 prefs。主页面可能在服务没连上时就把开关改了，
+        // 这里连上后读一次，按用户最后一次设置决定显不显示（不另发广播）。
         if (prefs.getBoolean(PromptRepository.KEY_BALL_ENABLED, true)) showBall()
         else DevLogger.i("BALL", "开关为关，未创建悬浮球")
     }
@@ -157,11 +159,18 @@ class PasteAccessibilityService : AccessibilityService() {
     private fun showBall() {
         if (ballView != null) return
         val v = LayoutInflater.from(this).inflate(R.layout.overlay_ball, null)
+        // v0.1.5：开关关掉再开要回到上次贴边的位置，不能每次都弹回左上角。
+        // 位置写进 prefs（服务被系统回收后重连也能还原），并夹在当前屏幕范围内，
+        // 避免横竖屏切换 / 分辨率变化后球跑到屏幕外。
+        val screenW = resources.displayMetrics.widthPixels
+        val screenH = resources.displayMetrics.heightPixels
+        val savedX = prefs.getInt(PromptRepository.KEY_BALL_X, dp(16))
+        val savedY = prefs.getInt(PromptRepository.KEY_BALL_Y, dp(260))
         val p = overlayParams().apply {
             width = dp(56)
             height = dp(56)
-            x = dp(16)
-            y = dp(260)
+            x = savedX.coerceIn(0, (screenW - dp(56)).coerceAtLeast(0))
+            y = savedY.coerceIn(dp(8), (screenH - dp(220)).coerceAtLeast(dp(8)))
         }
         v.setOnTouchListener(ballTouch)
         runCatching { wm.addView(v, p) }
@@ -172,10 +181,17 @@ class PasteAccessibilityService : AccessibilityService() {
     }
 
     private fun removeBall() {
+        // v0.1.5：关悬浮窗前先把当前贴边位置存档，否则一关一开球就丢了位置。
+        ballParams?.let {
+            prefs.edit()
+                .putInt(PromptRepository.KEY_BALL_X, it.x)
+                .putInt(PromptRepository.KEY_BALL_Y, it.y)
+                .apply()
+        }
         ballView?.let { runCatching { wm.removeViewImmediate(it) } }
         ballView = null
         ballParams = null
-        DevLogger.i("BALL", "removeBall")
+        DevLogger.i("BALL", "removeBall（位置已存档）")
     }
 
     private val ballTouch = View.OnTouchListener { v, ev ->
@@ -674,9 +690,11 @@ class PasteAccessibilityService : AccessibilityService() {
 
     /** MainActivity 改完提示词 / 切完显隐后调用，同进程直连，不绕广播 */
     fun refreshFromSettings() {
-        DevLogger.i("SERVICE", "refreshFromSettings（主页面数据/开关有变更）")
-        collapsePanelNow("settings-refresh")
         val enabled = prefs.getBoolean(PromptRepository.KEY_BALL_ENABLED, true)
+        DevLogger.i("SERVICE", "refreshFromSettings | 悬浮窗开关=$enabled")
+        // 顺序不能反：先收面板与气泡，再按开关显示或移除球，
+        // 否则关窗后展开中的面板会孤零零留在屏幕上。
+        collapsePanelNow("settings-refresh")
         if (enabled) showBall() else removeBall()
     }
 
